@@ -1,4 +1,5 @@
-import React from "react";
+
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 
 const Wrap = styled.section`max-width:1200px; margin:26px auto; padding:0 24px;`;
@@ -8,31 +9,58 @@ const Grid = styled.div`
   @media (max-width:767px){grid-template-columns:1fr;}
 `;
 const Card = styled.div`background:#fff; padding:8px; border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.12);`;
-const Img = styled.div`height:110px; background:#ddd; border-radius:8px; margin-bottom:8px; overflow:hidden; img{width:100%; height:100%; object-fit:cover;}`;
+const Img = styled.div`height:110px; background:#f0f0f0; border-radius:8px; margin-bottom:8px; overflow:hidden; img{width:100%; height:100%; object-fit:cover;}`;
 const Caption = styled.div`font-size:12px; color:#444;`;
-
-const items = [
-  {img:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80", text:"Rescue pups pose as ghosts in festive photo shoot"},
-  {img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80", text:"Cat interrupts morning coffee on sunny Washington morning"},
-  {img:"https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=800&q=80", text:"New study finds dogs pay more attention to women"},
-  {img:"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80", text:"Petting dogs gives health benefit, even if they are not yours"}
-];
+const Button = styled.button`
+  background:#ff9900; color: #fff; border:0; border-radius:10px; 
+  padding:8px 14px; cursor:pointer; font-weight: 600;
+`;
+const Title = styled.h2`margin:8px 0 16px; font-size: 24px; color: #333;`;
 
 export default function News(){
+  const [articles, setArticles] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(4);
+  const MAX_ARTICLES = 20;
+  useEffect(() => {
+    const fetchNews = async () => {
+      const API_KEY = '1257b0a1bb01addd52778ba03d92c625';
+      const url = `https://gnews.io/api/v4/search?q=pets&lang=en&max=${MAX_ARTICLES}&token=${API_KEY}`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        setArticles(data.articles || []);
+      } catch (error) {
+        console.error("Error fetching news:", error);
+      }
+    };
+    fetchNews();
+  }, []);
+  const handleSeeMore = () => {
+    if (visibleCount >= MAX_ARTICLES) {
+      setVisibleCount(4); 
+    } else {
+      setVisibleCount(prev => prev + 4); 
+    }
+  };
+
   return (
-    <Wrap id="who">
-      <h4 style={{margin:"8px 0 12px", color:"#fff"}}>Interacting with our pets</h4>
+    <Wrap>
+      <Title>Interacting with our pets</Title>
       <Grid>
-        {items.map((n,i)=>(
+        {articles.slice(0, visibleCount).map((n, i) => (
           <Card key={i}>
-            <Img><img src={n.img} alt="news" /></Img>
-            <Caption>{n.text}</Caption>
+            <Img><img src={n.image} alt="news" /></Img>
+            <Caption>{n.title}</Caption>
           </Card>
         ))}
       </Grid>
-      <div style={{marginTop:12, textAlign:"left"}}>
-        <button style={{background:"#fff", border:0, borderRadius:10, padding:"8px 14px", cursor:"pointer"}}>See more</button>
-      </div>
+      {articles.length > 0 && (
+        <div style={{ marginTop: 12, textAlign: "left" }}>
+          <Button onClick={handleSeeMore}>
+            {visibleCount >= MAX_ARTICLES ? 'Show less' : 'See more'}
+          </Button>
+        </div>
+      )}
     </Wrap>
   );
 }

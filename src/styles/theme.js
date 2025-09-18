@@ -1,8 +1,9 @@
+
 import styled, { createGlobalStyle } from "styled-components";
 
 export const theme = {
   colors: {
-    bg: "#0e0e0e",
+    bg: "#f8f5f5ad",
     text: "#1f1f1f",
     white: "#ffffff",
     line: "rgba(0,0,0,0.08)",

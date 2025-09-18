@@ -1,6 +1,8 @@
-import React from "react";
+
+import React, { useState } from "react"; 
 import styled from "styled-components";
 import { Formik, Form, Field } from "formik";
+
 const Backdrop = styled.div`
   position:fixed; inset:0; background:rgba(0,0,0,.45);
   display:grid; place-items:center; z-index:50;
@@ -21,24 +23,49 @@ const Button = styled.button`
   background:${({theme})=>theme.colors.orange}; color:#fff; border:0;
   border-radius:10px; padding:10px 22px; cursor:pointer; font-weight:600;
 `;
-const Hint = styled.div`margin-top:10px; font-size:12px; color:#7a7a7a; text-align:center;`;
+const Hint = styled.div`
+  margin-top:10px; font-size:12px; color:#7a7a7a; text-align:center;
+  span {
+    color: ${({theme})=>theme.colors.orange};
+    cursor: pointer;
+    font-weight: 600;
+  }
+`;
 export default function AuthModal({ onClose, onSubmit }){
+  const [isLoginView, setIsLoginView] = useState(false);
   return (
     <Backdrop onClick={(e)=>{ if(e.target===e.currentTarget) onClose(); }}>
       <Card>
-        <Title>Sign up</Title>
-        <Formik
-          initialValues={{ username:"", email:"", password:"" }}
-          validate={(v)=>{ const e={}; if(!v.username) e.username="Required"; if(!v.email) e.email="Required"; if(!v.password) e.password="Required"; return e; }}
-          onSubmit={(vals)=> onSubmit(vals)}
-        >
+        <Title>{isLoginView ? 'Log in' : 'Sign up'}</Title>
+        <Formik       
+          initialValues={{ username: "", email: "", password: "" }}     
+          validate={(v)=>{
+            const e={};
+            if (!isLoginView && !v.username) e.username="Required"; 
+            if (!v.email) e.email="Required";
+            if (!v.password) e.password="Required";
+            return e;
+          }}
+          onSubmit={(vals)=> {
+            const dataToSubmit = isLoginView ? { email: vals.email, password: vals.password, username: vals.email.split('@')[0] } : vals;
+            onSubmit(dataToSubmit);
+          }}>
           {()=>(
             <Form noValidate>
-              <div><Label>Username</Label><Input name="username" placeholder="Username" /></div>
+              {!isLoginView && (
+                <div><Label>Username</Label><Input name="username" placeholder="Username" /></div>
+              )}
               <div><Label>E-Mail</Label><Input name="email" type="email" placeholder="E-Mail" /></div>
               <div><Label>Password</Label><Input name="password" type="password" placeholder="Password" /></div>
-              <Row><Button type="submit">Sign up</Button></Row>
-              <Hint>Already have an account? Log in</Hint>
+              <Row>
+                <Button type="submit">{isLoginView ? 'Log in' : 'Sign up'}</Button>
+              </Row>
+              <Hint>
+                {isLoginView
+                  ? <>Don't have an account? <span onClick={() => setIsLoginView(false)}>Sign up</span></>
+                  : <>Already have an account? <span onClick={() => setIsLoginView(true)}>Log in</span></>
+                }
+              </Hint>
             </Form>
           )}
         </Formik>

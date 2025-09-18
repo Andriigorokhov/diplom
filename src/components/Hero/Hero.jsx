@@ -4,7 +4,6 @@ import { FaSearch } from "react-icons/fa";
 
 const Section = styled.section`
   position:relative; min-height:420px;
-  /* фон з public/hero.jpg */
   background:url("/hero.jpg") center/cover no-repeat;
   color:#fff; display:flex; align-items:center;
 `;
@@ -18,18 +17,30 @@ const Inner = styled.div`
   display:flex; flex-direction:column; gap:26px;
 `;
 const Title = styled.h1`
-  margin:0; text-align:center; font-weight:700; color:#fff;
-  font-size:28px;
-  @media (min-width:${({theme})=>theme.bp.tablet}){ font-size:32px; }
-  @media (min-width:${({theme})=>theme.bp.desktop}){ font-size:36px; }
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+  font-size: 36px;
+  @media (max-width: 767px) {
+    font-size: 28px;
+  }
 `;
 const Row = styled.div`
-  max-width:760px; margin:0 auto; display:grid;
-  grid-template-columns:1fr auto 1fr; gap:26px; align-items:start; justify-items:center;
-  p{margin:0; line-height:1.6; color:#fff;}
-  .divider{width:2px; height:84px; background:#fff; opacity:.9;}
-  @media (max-width:767px){
-    grid-template-columns:1fr; gap:12px; .divider{display:none;} p{text-align:center;}
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 26px;
+  align-items: start;
+  justify-items: center;
+  p { margin: 0; line-height: 1.6; color: #fff; }
+  .divider { width: 2px; height: 84px; background: #fff; opacity: .9; }
+  @media (max-width: 767px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    .divider { display: none; }
+    p { text-align: center; font-size: 14px; }
   }
 `;
 const Search = styled.form`
@@ -37,7 +48,11 @@ const Search = styled.form`
   background:${({theme})=>theme.colors.inputBg}; border-radius:${({theme})=>theme.r.md}; overflow:hidden;
   input{flex:1; padding:14px 16px; border:0; background:transparent; outline:none; color:#333;}
   button{width:48px; height:44px; border:0; background:${({theme})=>theme.colors.orange}; display:grid; place-items:center; cursor:pointer;}
+  @media (max-width: ${({ theme }) => theme.bp.tablet}) {
+    width: 100%;
+ }
 `;
+
 
 function useHeroText(){
   return useMemo(()=>{
